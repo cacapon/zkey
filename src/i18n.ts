@@ -11,6 +11,9 @@ const ja = {
   modeUpdated: (name: string) => `「${name}」を更新しました`,
   modeDeleted: (name: string) => `「${name}」を削除しました`,
   noteCreated: (name: string) => `「${name}」を作成しました`,
+  noteNameEmpty: "ノート名を入力してください",
+  noteNameInvalidChars: (chars: string[]) => `ノート名に使えない文字があります: ${chars.join(" ")}`,
+  noteCreateFailed: (name: string) => `「${name}」を作成できませんでした`,
 
   // commands
   cmdCreateMode: "モードを作成",
@@ -75,6 +78,9 @@ const en: typeof ja = {
   modeUpdated: (name: string) => `Updated "${name}"`,
   modeDeleted: (name: string) => `Deleted "${name}"`,
   noteCreated: (name: string) => `Created "${name}"`,
+  noteNameEmpty: "Enter a note name",
+  noteNameInvalidChars: (chars: string[]) => `Note name cannot contain: ${chars.join(" ")}`,
+  noteCreateFailed: (name: string) => `Could not create "${name}"`,
 
   // commands
   cmdCreateMode: "Create mode",

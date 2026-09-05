@@ -16,6 +16,7 @@ import { deleteMode } from "./core/deleteMode";
 import { ZKeySettingTab } from "./ui/settingTab";
 import { ZKeySettings, DEFAULT_SETTINGS } from "./core/zkSettings";
 import { getLinkSwitcherItems } from "./core/linkSwitcherItems";
+import { validateZettelName } from "./core/zettelName";
 import { i18n } from "./i18n";
 
 export default class ZKeyPlugin extends Plugin {
@@ -194,12 +195,36 @@ export default class ZKeyPlugin extends Plugin {
     }).open();
   }
 
+  /** ノート名が不正ならメッセージを返す。問題なければ null。 */
+  private zettelNameError(name: string): string | null {
+    const error = validateZettelName(name);
+    if (!error) return null;
+    return error.kind === "empty"
+      ? i18n.noteNameEmpty
+      : i18n.noteNameInvalidChars(error.chars);
+  }
+
+  /** ノートを開く（無ければ作る）。失敗時は握り潰さずNoticeで知らせる。 */
+  private async createZettel(name: string, mode: Mode): Promise<void> {
+    try {
+      const created = await openOrCreateZettel(name, mode, this.modeList, this.fs, this.editor, this.metadataCache);
+      if (created) this.notifier.notify(i18n.noteCreated(name));
+    } catch (e) {
+      console.error("[ZKey] failed to create note:", e);
+      this.notifier.notify(i18n.noteCreateFailed(name));
+    }
+  }
+
   private async openZettelFlow(mode: Mode): Promise<void> {
     const selection = this.editor.getSelection();
     if (selection) {
+      const error = this.zettelNameError(selection);
+      if (error) {
+        this.notifier.notify(error);
+        return;
+      }
       this.editor.replaceSelection(`[[${selection}]]`);
-      const created = await openOrCreateZettel(selection, mode, this.modeList, this.fs, this.editor, this.metadataCache);
-      if (created) this.notifier.notify(i18n.noteCreated(selection));
+      await this.createZettel(selection, mode);
       return;
     }
 
@@ -209,10 +234,14 @@ export default class ZKeyPlugin extends Plugin {
       const resolved = this.metadataCache.resolveLink(cursorLink, sourcePath);
       if (resolved) {
         await this.editor.openNote(cursorLink);
-      } else {
-        const created = await openOrCreateZettel(cursorLink, mode, this.modeList, this.fs, this.editor, this.metadataCache);
-        if (created) this.notifier.notify(i18n.noteCreated(cursorLink));
+        return;
       }
+      const error = this.zettelNameError(cursorLink);
+      if (error) {
+        this.notifier.notify(error);
+        return;
+      }
+      await this.createZettel(cursorLink, mode);
       return;
     }
 
@@ -220,17 +249,18 @@ export default class ZKeyPlugin extends Plugin {
       label: path.split("/").pop()?.replace(/\.md$/, "") ?? path,
       onChoose: async () => { await this.editor.openNote(path); },
     }));
-    new Switcher(this.app, fileItems, (query, filtered) => {
-      const exact = filtered.some((i) => i.label.toLowerCase() === query.toLowerCase());
-      if (exact) return null;
-      return {
-        label: i18n.createNote(query),
-        onChoose: async () => {
-          const created = await openOrCreateZettel(query, mode, this.modeList, this.fs, this.editor, this.metadataCache);
-          if (created) this.notifier.notify(i18n.noteCreated(query));
-        },
-      };
-    }, i18n.enterNoteName(mode.name)).open();
+    new Switcher(this.app, fileItems, {
+      placeholder: i18n.enterNoteName(mode.name),
+      validate: (query) => this.zettelNameError(query),
+      dynamicItem: (query, filtered) => {
+        const exact = filtered.some((i) => i.label.toLowerCase() === query.toLowerCase());
+        if (exact) return null;
+        return {
+          label: i18n.createNote(query),
+          onChoose: async () => { await this.createZettel(query, mode); },
+        };
+      },
+    }).open();
   }
 
   private async saveAll(): Promise<void> {
