@@ -5,6 +5,7 @@ export type LinkType = "forward" | "backlink" | "2step";
 export interface LinkSwitcherItem {
   path: string;
   type: LinkType;
+  aliases: string[];
 }
 
 export function getLinkSwitcherItems(
@@ -19,7 +20,10 @@ export function getLinkSwitcherItems(
 
   const addIfNew = (p: string, type: LinkType) => {
     const key = p.toLowerCase();
-    if (!seen.has(key)) { result.push({ path: p, type }); seen.add(key); }
+    if (!seen.has(key)) {
+      result.push({ path: p, type, aliases: metadataCache.getAliasesOf(p) });
+      seen.add(key);
+    }
   };
 
   for (const p of forward) addIfNew(p, "forward");

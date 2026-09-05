@@ -12,6 +12,10 @@ export class ObsidianMetadataCache implements MetadataCache {
     return this.getFrontmatterValues(dirPath, "aliases").flat();
   }
 
+  getAliasesOf(filePath: string): string[] {
+    return this.getFileFrontmatterValues(filePath, "aliases");
+  }
+
   getForwardLinks(filePath: string): string[] {
     return Object.keys(this.cache.resolvedLinks[filePath] ?? {});
   }
@@ -31,12 +35,15 @@ export class ObsidianMetadataCache implements MetadataCache {
     const files = Object.keys(this.cache.resolvedLinks);
     for (const path of files) {
       if (!path.startsWith(dirPath + "/")) continue;
-      const fm = this.cache.getCache(path)?.frontmatter;
-      if (!fm) continue;
-      const val = fm[key];
-      if (Array.isArray(val)) results.push(...val);
-      else if (typeof val === "string") results.push(val);
+      results.push(...this.getFileFrontmatterValues(path, key));
     }
     return results;
+  }
+
+  private getFileFrontmatterValues(filePath: string, key: string): string[] {
+    const val = this.cache.getCache(filePath)?.frontmatter?.[key];
+    if (Array.isArray(val)) return val.flat(Infinity).filter((v): v is string => typeof v === "string");
+    if (typeof val === "string") return [val];
+    return [];
   }
 }

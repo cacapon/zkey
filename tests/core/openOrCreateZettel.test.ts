@@ -35,6 +35,7 @@ const makeEditor = (activeFilePath: string | null = "/notes/Core/Core.md"): Edit
 const makeMetadataCache = (): MetadataCache => ({
   getIds: vi.fn().mockReturnValue([]),
   getAliases: vi.fn().mockReturnValue([]),
+  getAliasesOf: vi.fn().mockReturnValue([]),
   getForwardLinks: vi.fn().mockReturnValue([]),
   getBacklinks: vi.fn().mockReturnValue([]),
   resolveLink: vi.fn().mockReturnValue(null),

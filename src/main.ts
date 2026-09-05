@@ -139,6 +139,8 @@ export default class ZKeyPlugin extends Plugin {
         const typeLabel = { forward: "link", backlink: "backlink", "2step": "2step-link" };
         new Switcher(this.app, items.map((item) => ({
           label: `${item.path.split("/").pop()?.replace(/\.md$/, "") ?? item.path}  [${typeLabel[item.type]}]`,
+          sub: item.aliases.length > 0 ? `alias: ${item.aliases.join(", ")}` : undefined,
+          keywords: item.aliases,
           onChoose: async () => { await this.editor.openNote(item.path); },
         }))).open();
       },

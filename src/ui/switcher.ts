@@ -3,6 +3,7 @@ import { App, SuggestModal } from "obsidian";
 export interface SuggestionItem {
   label: string;
   sub?: string;
+  keywords?: string[];
   onChoose: () => void;
 }
 
@@ -19,8 +20,11 @@ export class Switcher extends SuggestModal<SuggestionItem> {
   }
 
   getSuggestions(query: string): SuggestionItem[] {
-    const filtered = this.items.filter((item) =>
-      item.label.toLowerCase().includes(query.toLowerCase())
+    const q = query.toLowerCase();
+    const filtered = this.items.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        (item.keywords ?? []).some((k) => k.toLowerCase().includes(q))
     );
     if (this.dynamicItem && query.trim()) {
       const extra = this.dynamicItem(query.trim(), filtered);
