@@ -125,9 +125,13 @@ export class UpsertModeModal extends Modal {
     tempSetting.settingEl.style.flexWrap = "wrap";
     tempSetting.controlEl.style.width = "100%";
 
-    const btnRow = contentEl.createDiv({ cls: "modal-button-container" });
-    btnRow.createEl("button", { text: i18n.btnCancel }).addEventListener("click", () => { this.close(); });
-    btnRow.createEl("button", { text: isEdit ? i18n.btnSave : i18n.btnCreate, cls: "mod-cta" }).addEventListener("click", submit);
+    new Setting(contentEl)
+      .addButton((btn) => {
+        btn.setButtonText(i18n.btnCancel).onClick(() => { this.close(); });
+      })
+      .addButton((btn) => {
+        btn.setButtonText(isEdit ? i18n.btnSave : i18n.btnCreate).setCta().onClick(submit);
+      });
   }
 
   onClose(): void {
