@@ -1,7 +1,7 @@
 {
   "name": "zkey",
   "version": "0.2.0",
-  "description": "CLI-oriented Zettelkasten for Obsidian",
+  "description": "Create, connect, and navigate Zettelkasten notes entirely from the keyboard.",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",

@@ -3,7 +3,7 @@
   "name": "ZKey",
   "version": "1.5.1",
   "minAppVersion": "1.4.0",
-  "description": "CLI-oriented Zettelkasten for Obsidian",
+  "description": "Create, connect, and navigate Zettelkasten notes entirely from the keyboard.",
   "author": "Cacapon Project",
   "authorUrl": "https://github.com/cacapon",
   "isDesktopOnly": false

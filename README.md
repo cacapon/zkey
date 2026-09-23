@@ -1,11 +1,11 @@
 <h1>
   <img src="assets/icon-markless.svg" width="64" style="vertical-align: middle;">
-  ZKey – CLI-oriented Zettelkasten for Obsidian
+  ZKey – Keyboard-driven Zettelkasten for Obsidian
 </h1>
 
 [日本語](README.ja.md)
 
-A **Zettelkasten plugin for Obsidian** designed to create, connect, and grow notes entirely through keyboard operations.
+A **Zettelkasten plugin for Obsidian** designed to create, connect, and navigate notes entirely from the keyboard.
 
 Designed to keep your thinking uninterrupted — no mouse, no UI clicks required.
 
