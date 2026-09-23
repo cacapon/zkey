@@ -1,7 +1,7 @@
 {
   "id": "zkey",
   "name": "ZKey",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "minAppVersion": "1.4.0",
   "description": "Create, connect, and navigate Zettelkasten notes entirely from the keyboard.",
   "author": "Cacapon Project",
